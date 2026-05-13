@@ -13,4 +13,9 @@ fi
 # shellcheck disable=SC1091
 source .venv/bin/activate
 python -m pip install -q -U pip "pytest>=9,<10"
+
+echo "[stage] contract-tests"
+python -m pytest tests/test_contract_find_book.py -q
+
+echo "[stage] full-suite"
 python -m pytest tests/ -q
