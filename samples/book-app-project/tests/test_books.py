@@ -51,3 +51,27 @@ def test_remove_book_invalid():
     collection = BookCollection()
     result = collection.remove_book("Nonexistent Book")
     assert result is False
+
+
+def test_load_books_handles_read_oserror(monkeypatch, capsys):
+    def fail_open(*_args, **_kwargs):
+        raise OSError("read failure")
+
+    monkeypatch.setattr(books, "open", fail_open, raising=False)
+
+    collection = BookCollection()
+
+    assert collection.books == []
+    captured = capsys.readouterr()
+    assert "unable to load data.json" in captured.out
+
+
+def test_load_books_handles_invalid_item_shape(capsys):
+    with open(books.DATA_FILE, "w") as f:
+        f.write('[{"title": "OnlyTitle"}]')
+
+    collection = BookCollection()
+
+    assert collection.books == []
+    captured = capsys.readouterr()
+    assert "unable to load data.json" in captured.out
