@@ -12,7 +12,7 @@ fi
 
 # shellcheck disable=SC1091
 source .venv/bin/activate
-python -m pip install -q -U pip "pytest>=9,<10" "pytest-cov>=6,<7"
+python -m pip install -q -U pip "pytest>=9.0.3,<10" "pytest-cov>=6,<7"
 coverage_file="$(mktemp)"
 trap 'rm -f "$coverage_file"' EXIT
 
