@@ -1,4 +1,5 @@
 import json
+import os
 import time
 
 
@@ -45,6 +46,12 @@ def _log_event(op: str, status: str, elapsed_ms: float, **fields):
     print(json.dumps(record, sort_keys=True))
 
 
+def _use_plain_status_labels() -> bool:
+    """Return whether plain (ASCII) status labels are enabled."""
+    value = os.getenv("BOOK_APP_PLAIN_STATUS", "0").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
 def get_book_details():
     """Collect and normalize title, author, and publication year from input."""
     start = time.perf_counter()
@@ -78,6 +85,10 @@ def print_books(books):
         return
 
     print("\nYour Books:")
+    use_plain_status = _use_plain_status_labels()
     for index, book in enumerate(books, start=1):
-        status = "✅ Read" if book.read else "📖 Unread"
+        if use_plain_status:
+            status = "Read" if book.read else "Unread"
+        else:
+            status = "✅ Read" if book.read else "📖 Unread"
         print(f"{index}. {book.title} by {book.author} ({book.year}) - {status}")
