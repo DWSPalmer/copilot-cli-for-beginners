@@ -1,4 +1,5 @@
 def print_menu():
+    """Print the interactive menu for the terminal app."""
     print("\n📚 Book Collection App")
     print("1. Add a book")
     print("2. List books")
@@ -8,24 +9,32 @@ def print_menu():
 
 
 def get_user_choice() -> str:
+    """Return the trimmed menu option selected by the user."""
     return input("Choose an option (1-5): ").strip()
 
 
+def _parse_publication_year(year_input: str) -> int:
+    """Parse publication year input, falling back to 0 for invalid values."""
+    try:
+        return int(year_input)
+    except ValueError:
+        print("Invalid year. Defaulting to 0.")
+        return 0
+
+
 def get_book_details():
+    """Collect and normalize title, author, and publication year from input."""
     title = input("Enter book title: ").strip()
     author = input("Enter author: ").strip()
 
     year_input = input("Enter publication year: ").strip()
-    try:
-        year = int(year_input)
-    except ValueError:
-        print("Invalid year. Defaulting to 0.")
-        year = 0
+    year = _parse_publication_year(year_input)
 
     return title, author, year
 
 
 def print_books(books):
+    """Render a friendly list of books with read/unread status."""
     if not books:
         print("No books in your collection.")
         return

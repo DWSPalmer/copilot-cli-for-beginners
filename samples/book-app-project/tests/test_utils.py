@@ -1,0 +1,29 @@
+import sys
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from utils import get_book_details
+
+
+def test_get_book_details_keeps_valid_year(monkeypatch):
+    values = iter(["The Hobbit", "J.R.R. Tolkien", "1937"])
+    monkeypatch.setattr("builtins.input", lambda _prompt: next(values))
+
+    title, author, year = get_book_details()
+
+    assert title == "The Hobbit"
+    assert author == "J.R.R. Tolkien"
+    assert year == 1937
+
+
+def test_get_book_details_defaults_invalid_year_to_zero(monkeypatch):
+    # Simulate deterministic user input for title, author, and invalid year.
+    values = iter(["Dune", "Frank Herbert", "not-a-number"])
+    monkeypatch.setattr("builtins.input", lambda _prompt: next(values))
+
+    title, author, year = get_book_details()
+
+    assert title == "Dune"
+    assert author == "Frank Herbert"
+    assert year == 0
