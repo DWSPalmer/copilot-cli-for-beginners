@@ -11,16 +11,20 @@ def get_user_choice() -> str:
     return input("Choose an option (1-5): ").strip()
 
 
+def _parse_publication_year(year_input: str) -> int:
+    try:
+        return int(year_input)
+    except ValueError:
+        print("Invalid year. Defaulting to 0.")
+        return 0
+
+
 def get_book_details():
     title = input("Enter book title: ").strip()
     author = input("Enter author: ").strip()
 
     year_input = input("Enter publication year: ").strip()
-    try:
-        year = int(year_input)
-    except ValueError:
-        print("Invalid year. Defaulting to 0.")
-        year = 0
+    year = _parse_publication_year(year_input)
 
     return title, author, year
 
