@@ -1,3 +1,7 @@
+import json
+import time
+
+
 def print_menu():
     """Print the interactive menu for the terminal app."""
     print("\n📚 Book Collection App")
@@ -30,15 +34,41 @@ def _require_non_empty_text(value: str, field_name: str) -> str:
     return normalized
 
 
+def _log_event(op: str, status: str, elapsed_ms: float, **fields):
+    """Emit one structured log record for local debugging."""
+    record = {
+        "op": op,
+        "status": status,
+        "elapsed_ms": round(elapsed_ms, 3),
+    }
+    record.update(fields)
+    print(json.dumps(record, sort_keys=True))
+
+
 def get_book_details():
     """Collect and normalize title, author, and publication year from input."""
-    title = _require_non_empty_text(input("Enter book title: "), "Title")
-    author = _require_non_empty_text(input("Enter author: "), "Author")
+    start = time.perf_counter()
+    try:
+        title = _require_non_empty_text(input("Enter book title: "), "Title")
+        author = _require_non_empty_text(input("Enter author: "), "Author")
 
-    year_input = input("Enter publication year: ").strip()
-    year = _parse_publication_year(year_input)
+        year_input = input("Enter publication year: ").strip()
+        year = _parse_publication_year(year_input)
 
-    return title, author, year
+        _log_event(
+            op="get_book_details",
+            status="ok",
+            elapsed_ms=(time.perf_counter() - start) * 1000,
+        )
+        return title, author, year
+    except ValueError as exc:
+        _log_event(
+            op="get_book_details",
+            status="validation_error",
+            elapsed_ms=(time.perf_counter() - start) * 1000,
+            error=str(exc),
+        )
+        raise
 
 
 def print_books(books):
