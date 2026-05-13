@@ -74,3 +74,14 @@ def test_print_books_toggle_on_uses_plain_status(monkeypatch, capsys):
     captured = capsys.readouterr()
     assert "Read" in captured.out
     assert "✅ Read" not in captured.out
+
+
+def test_print_books_toggle_on_uses_plain_unread_status(monkeypatch, capsys):
+    monkeypatch.setenv("BOOK_APP_PLAIN_STATUS", "1")
+    books = [SimpleNamespace(title="Dune", author="Frank Herbert", year=1965, read=False)]
+
+    print_books(books)
+
+    captured = capsys.readouterr()
+    assert "Unread" in captured.out
+    assert "📖 Unread" not in captured.out

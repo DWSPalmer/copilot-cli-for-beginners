@@ -52,6 +52,13 @@ def _use_plain_status_labels() -> bool:
     return value in {"1", "true", "yes", "on"}
 
 
+def _format_read_status(is_read: bool, use_plain_status: bool) -> str:
+    """Return the display label for read/unread state."""
+    if use_plain_status:
+        return "Read" if is_read else "Unread"
+    return "✅ Read" if is_read else "📖 Unread"
+
+
 def get_book_details():
     """Collect and normalize title, author, and publication year from input."""
     start = time.perf_counter()
@@ -87,8 +94,5 @@ def print_books(books):
     print("\nYour Books:")
     use_plain_status = _use_plain_status_labels()
     for index, book in enumerate(books, start=1):
-        if use_plain_status:
-            status = "Read" if book.read else "Unread"
-        else:
-            status = "✅ Read" if book.read else "📖 Unread"
+        status = _format_read_status(book.read, use_plain_status)
         print(f"{index}. {book.title} by {book.author} ({book.year}) - {status}")
