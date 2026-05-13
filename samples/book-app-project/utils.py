@@ -1,4 +1,5 @@
 def print_menu():
+    """Print the interactive menu for the terminal app."""
     print("\n📚 Book Collection App")
     print("1. Add a book")
     print("2. List books")
@@ -8,24 +9,40 @@ def print_menu():
 
 
 def get_user_choice() -> str:
+    """Return the trimmed menu option selected by the user."""
     return input("Choose an option (1-5): ").strip()
 
 
-def get_book_details():
-    title = input("Enter book title: ").strip()
-    author = input("Enter author: ").strip()
-
-    year_input = input("Enter publication year: ").strip()
+def _parse_publication_year(year_input: str) -> int:
+    """Parse publication year input, falling back to 0 for invalid values."""
     try:
-        year = int(year_input)
+        return int(year_input)
     except ValueError:
         print("Invalid year. Defaulting to 0.")
-        year = 0
+        return 0
+
+
+def _require_non_empty_text(value: str, field_name: str) -> str:
+    """Require non-empty text for user-provided fields."""
+    normalized = value.strip()
+    if not normalized:
+        raise ValueError(f"{field_name} is required.")
+    return normalized
+
+
+def get_book_details():
+    """Collect and normalize title, author, and publication year from input."""
+    title = _require_non_empty_text(input("Enter book title: "), "Title")
+    author = _require_non_empty_text(input("Enter author: "), "Author")
+
+    year_input = input("Enter publication year: ").strip()
+    year = _parse_publication_year(year_input)
 
     return title, author, year
 
 
 def print_books(books):
+    """Render a friendly list of books with read/unread status."""
     if not books:
         print("No books in your collection.")
         return
