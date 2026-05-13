@@ -22,10 +22,18 @@ def _parse_publication_year(year_input: str) -> int:
         return 0
 
 
+def _require_non_empty_text(value: str, field_name: str) -> str:
+    """Require non-empty text for user-provided fields."""
+    normalized = value.strip()
+    if not normalized:
+        raise ValueError(f"{field_name} is required.")
+    return normalized
+
+
 def get_book_details():
     """Collect and normalize title, author, and publication year from input."""
-    title = input("Enter book title: ").strip()
-    author = input("Enter author: ").strip()
+    title = _require_non_empty_text(input("Enter book title: "), "Title")
+    author = _require_non_empty_text(input("Enter author: "), "Author")
 
     year_input = input("Enter publication year: ").strip()
     year = _parse_publication_year(year_input)

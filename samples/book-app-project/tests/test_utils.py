@@ -1,5 +1,6 @@
 import sys
 import os
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -27,3 +28,11 @@ def test_get_book_details_defaults_invalid_year_to_zero(monkeypatch):
     assert title == "Dune"
     assert author == "Frank Herbert"
     assert year == 0
+
+
+def test_get_book_details_raises_for_blank_title(monkeypatch):
+    values = iter(["   ", "Frank Herbert", "1965"])
+    monkeypatch.setattr("builtins.input", lambda _prompt: next(values))
+
+    with pytest.raises(ValueError, match=r"Title is required\."):
+        get_book_details()
