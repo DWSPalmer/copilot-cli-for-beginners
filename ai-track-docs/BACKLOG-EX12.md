@@ -1,74 +1,56 @@
-# Backlog (Exercise 12)
+# Walk Ex12 Backlog
 
-## Item 1: Add publication year bounds validation
-
-Why:
-- Current parsing accepts any integer, including unrealistic years.
+## Item 1: Stop contract tests from mutating tracked data
 
 Code links:
-- [Year parsing helper](samples/book-app-project/utils.py#L20)
-- [Book detail collection path](samples/book-app-project/utils.py#L48)
-- [Current tests](samples/book-app-project/tests/test_utils.py#L1)
+- samples/book-app-project/tests/test_contract_find_book.py
+- samples/book-app-project/books.py
 
 Acceptance criteria:
-- Reject years outside a defined range (for example, 1450..current_year+1) with a clear validation error.
-- Add tests for below-min, above-max, and valid boundary values.
-- Existing positive-path tests remain green.
+- Contract tests run against a temp data file or monkeypatched data path.
+- scripts/run-local-tests.sh no longer modifies tracked sample data files.
+- Existing contract assertions remain green.
 
-## Item 2: Return immutable view from list_books
-
-Why:
-- list_books currently returns the internal list directly, allowing accidental external mutation.
+## Item 2: Add atomic writes for save_books
 
 Code links:
-- [Mutable list return](samples/book-app-project/books.py#L44)
-- [Book collection state](samples/book-app-project/books.py#L17)
+- samples/book-app-project/books.py
 
 Acceptance criteria:
-- list_books returns a shallow copy (or tuple) so callers cannot mutate internal storage by alias.
-- Add/adjust tests proving external append/remove does not alter collection state.
-- Existing collection behavior remains unchanged for read-only iteration.
+- save_books writes to a temp file and replaces the target atomically.
+- Use explicit UTF-8 encoding for read/write paths.
+- Add tests covering interrupted-write or malformed-write edge behavior.
 
-## Item 3: Harden JSON persistence operations
-
-Why:
-- File operations do not specify encoding and writes are not atomic.
+## Item 3: Replace print-based structured events with logging
 
 Code links:
-- [JSON load](samples/book-app-project/books.py#L21)
-- [JSON save](samples/book-app-project/books.py#L33)
+- samples/book-app-project/books.py
+- samples/book-app-project/tests/test_books.py
 
 Acceptance criteria:
-- Use explicit UTF-8 encoding for reads and writes.
-- Save via temporary file + rename to reduce partial-write risk.
-- Add tests for successful save/load with non-ASCII characters.
+- Structured events emitted via Python logging, not print.
+- Log level is configurable via environment variable.
+- Existing observability tests are updated and passing.
 
-## Item 4: Extend structured logging to data-layer operations
-
-Why:
-- Structured logging currently exists for input collection only; core data operations are not logged with consistent fields.
+## Item 4: Consolidate script bootstrap logic
 
 Code links:
-- [Existing structured log utility](samples/book-app-project/utils.py#L37)
-- [Book add operation](samples/book-app-project/books.py#L38)
-- [Book remove operation](samples/book-app-project/books.py#L61)
+- scripts/run-local-tests.sh
+- scripts/run-static-checks.sh
+- scripts/run-ci-baseline.sh
 
 Acceptance criteria:
-- Add structured logs for add/remove/read operations using consistent keys: op, status, elapsed_ms.
-- Document log viewing examples in [Logging guide](ai-track-docs/logging.md).
-- Add/adjust tests to validate log emission format for at least one data-layer operation.
+- Shared bootstrap pattern for venv activation/dependency prep.
+- All scripts still runnable from repo root.
+- ai-track-docs/build-test.md updated with the consolidated approach.
 
-## Item 5: Build a safe variant of buggy payment sample
-
-Why:
-- The buggy payment sample intentionally demonstrates vulnerabilities; a safe counterpart would provide a remediation learning path.
+## Item 5: Add PR CI job for baseline script
 
 Code links:
-- [SQL injection example](samples/buggy-code/python/payment_processor.py#L66)
-- [eval injection example](samples/buggy-code/python/payment_processor.py#L91)
-- [YAML unsafe load example](samples/buggy-code/python/payment_processor.py#L106)
+- scripts/run-ci-baseline.sh
+- .github/workflows
 
 Acceptance criteria:
-- Create a companion safe module (for example, payment_processor_safe.py) with parameterized SQL, no eval, and safe YAML loading.
-- Add tests showing exploit payloads fail safely in the secure variant.
-- Update chapter docs with a compare/contrast exercise reference.
+- Add GitHub workflow that executes scripts/run-ci-baseline.sh on pull requests.
+- Workflow logs provide clear stage-level failures.
+- ai-track-docs/ci-baseline.md updated with CI behavior and expected checks.
