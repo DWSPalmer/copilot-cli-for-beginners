@@ -22,4 +22,16 @@ if grep -RInE 'eval\(|os\.system\(' --include='*.py' --exclude-dir='.venv' --exc
   exit 1
 fi
 
+# Avoid bare except blocks that mask root-cause failures.
+if grep -RInE '^\s*except\s*:\s*$' --include='*.py' --exclude-dir='.venv' --exclude-dir='__pycache__' .; then
+  echo "Bare except found in sample app path."
+  exit 1
+fi
+
+# Avoid wildcard imports because they hide dependencies and names.
+if grep -RInE '^\s*from\s+[^ ]+\s+import\s+\*\s*$' --include='*.py' --exclude-dir='.venv' --exclude-dir='__pycache__' .; then
+  echo "Wildcard import found in sample app path."
+  exit 1
+fi
+
 echo "Static checks passed."

@@ -16,6 +16,8 @@ Checks included:
 2. High-signal pattern guardrail in sample app path for:
 - eval(
 - os.system(
+3. Bare except detection (`except:`)
+4. Wildcard import detection (`from x import *`)
 
 ## How To Run Locally
 
