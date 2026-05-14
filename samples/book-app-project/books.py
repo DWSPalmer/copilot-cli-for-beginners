@@ -1,5 +1,4 @@
 import json
-import os
 import time
 from dataclasses import dataclass, asdict
 from typing import List, Optional
@@ -82,8 +81,9 @@ class BookCollection:
         return self.books
 
     def find_book_by_title(self, title: str) -> Optional[Book]:
+        query = title.lower()
         for book in self.books:
-            if book.title.lower() == title.lower():
+            if book.title.lower() == query:
                 return book
         return None
 
@@ -98,9 +98,12 @@ class BookCollection:
     def remove_book(self, title: str) -> bool:
         """Remove a book by title."""
         start = time.perf_counter()
-        book = self.find_book_by_title(title)
-        if book:
-            self.books.remove(book)
+        query = title.lower()
+        for index, book in enumerate(self.books):
+            if book.title.lower() != query:
+                continue
+
+            self.books.pop(index)
             persisted = self.save_books()
             self._emit_observability(
                 op="remove_book",
@@ -109,6 +112,7 @@ class BookCollection:
                 total_books=len(self.books),
             )
             return True
+
         self._emit_observability(
             op="remove_book",
             status="not_found",
