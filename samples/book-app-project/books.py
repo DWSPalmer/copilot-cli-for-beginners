@@ -1,9 +1,15 @@
 import json
+import os
 import time
 from dataclasses import dataclass, asdict
 from typing import List, Optional
 
 DATA_FILE = "data.json"
+
+
+def _is_observability_enabled() -> bool:
+    raw = os.getenv("BOOK_APP_OBSERVABILITY", "1").strip().lower()
+    return raw not in {"0", "false", "off", "no"}
 
 
 @dataclass
@@ -41,6 +47,8 @@ class BookCollection:
 
     def _emit_observability(self, op: str, status: str, elapsed_ms: float, **fields):
         """Emit one structured observability event for write operations."""
+        if not _is_observability_enabled():
+            return
         event = {
             "op": op,
             "status": status,

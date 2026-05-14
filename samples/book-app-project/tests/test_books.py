@@ -67,6 +67,28 @@ def test_add_book_emits_observability_event(capsys):
     assert event["total_books"] == 1
 
 
+def test_add_book_observability_can_be_disabled(monkeypatch, capsys):
+    monkeypatch.setenv("BOOK_APP_OBSERVABILITY", "0")
+    collection = BookCollection()
+
+    collection.add_book("Dune", "Frank Herbert", 1965)
+
+    captured = capsys.readouterr()
+    assert captured.out.strip() == ""
+
+
+def test_add_book_observability_enabled_by_env(monkeypatch, capsys):
+    monkeypatch.setenv("BOOK_APP_OBSERVABILITY", "true")
+    collection = BookCollection()
+
+    collection.add_book("Dune", "Frank Herbert", 1965)
+
+    captured = capsys.readouterr()
+    event = json.loads(captured.out.strip().splitlines()[-1])
+    assert event["op"] == "add_book"
+    assert event["status"] == "ok"
+
+
 def test_remove_book_not_found_emits_observability_event(capsys):
     collection = BookCollection()
 
