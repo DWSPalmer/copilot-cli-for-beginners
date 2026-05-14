@@ -98,9 +98,13 @@ class BookCollection:
     def mark_as_read(self, title: str) -> bool:
         book = self.find_book_by_title(title)
         if book:
+            previous_state = book.read
             book.read = True
-            self.save_books(retries=_save_retries_from_env())
-            return True
+            persisted = self.save_books(retries=_save_retries_from_env())
+            if persisted:
+                return True
+            book.read = previous_state
+            return False
         return False
 
     def remove_book(self, title: str) -> bool:
@@ -119,7 +123,11 @@ class BookCollection:
                 elapsed_ms=(time.perf_counter() - start) * 1000,
                 total_books=len(self.books),
             )
-            return True
+            if persisted:
+                return True
+
+            self.books.insert(index, book)
+            return False
 
         self._emit_observability(
             op="remove_book",

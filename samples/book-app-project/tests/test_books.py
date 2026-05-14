@@ -211,3 +211,38 @@ def test_add_book_save_retries_toggle_on_allows_recovery(monkeypatch, capsys):
     event = json.loads(captured.out.strip().splitlines()[-1])
     assert attempts["write_failures"] == 1
     assert event["status"] == "ok"
+
+
+def test_mark_as_read_rolls_back_on_persist_failure(monkeypatch):
+    def fail_write_open(*args, **kwargs):
+        mode = args[1] if len(args) > 1 else kwargs.get("mode", "r")
+        if "w" in mode:
+            raise OSError("disk full")
+        return builtins.open(*args, **kwargs)
+
+    monkeypatch.setattr(books, "open", fail_write_open, raising=False)
+    collection = BookCollection()
+    collection.books = [books.Book(title="Dune", author="Frank Herbert", year=1965, read=False)]
+
+    result = collection.mark_as_read("Dune")
+
+    assert result is False
+    assert collection.books[0].read is False
+
+
+def test_remove_book_rolls_back_on_persist_failure(monkeypatch):
+    def fail_write_open(*args, **kwargs):
+        mode = args[1] if len(args) > 1 else kwargs.get("mode", "r")
+        if "w" in mode:
+            raise OSError("disk full")
+        return builtins.open(*args, **kwargs)
+
+    monkeypatch.setattr(books, "open", fail_write_open, raising=False)
+    collection = BookCollection()
+    collection.books = [books.Book(title="Dune", author="Frank Herbert", year=1965, read=False)]
+
+    result = collection.remove_book("Dune")
+
+    assert result is False
+    assert len(collection.books) == 1
+    assert collection.books[0].title == "Dune"
