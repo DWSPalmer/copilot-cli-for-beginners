@@ -1,4 +1,5 @@
 import json
+import os
 import time
 from dataclasses import dataclass, asdict
 from typing import List, Optional
@@ -10,6 +11,14 @@ DATA_FILE = "data.json"
 
 def _is_observability_enabled() -> bool:
     return is_enabled_toggle("BOOK_APP_OBSERVABILITY", default="1")
+
+
+def _save_retries_from_env() -> int:
+    raw = os.getenv("BOOK_APP_SAVE_RETRIES", "1").strip()
+    try:
+        return max(int(raw), 0)
+    except ValueError:
+        return 1
 
 
 @dataclass
@@ -68,7 +77,7 @@ class BookCollection:
         start = time.perf_counter()
         book = Book(title=title, author=author, year=year)
         self.books.append(book)
-        persisted = self.save_books()
+        persisted = self.save_books(retries=_save_retries_from_env())
         self._emit_observability(
             op="add_book",
             status="ok" if persisted else "persist_failed",
@@ -91,7 +100,7 @@ class BookCollection:
         book = self.find_book_by_title(title)
         if book:
             book.read = True
-            self.save_books()
+            self.save_books(retries=_save_retries_from_env())
             return True
         return False
 
@@ -104,7 +113,7 @@ class BookCollection:
                 continue
 
             self.books.pop(index)
-            persisted = self.save_books()
+            persisted = self.save_books(retries=_save_retries_from_env())
             self._emit_observability(
                 op="remove_book",
                 status="ok" if persisted else "persist_failed",

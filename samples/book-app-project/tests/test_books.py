@@ -166,3 +166,48 @@ def test_add_book_handles_persistent_save_failure(monkeypatch, capsys):
     event = json.loads(lines[-1])
     assert event["op"] == "add_book"
     assert event["status"] == "persist_failed"
+
+
+def test_add_book_save_retries_toggle_off_disables_recovery(monkeypatch, capsys):
+    attempts = {"write_failures": 0}
+
+    def flaky_open(*args, **kwargs):
+        mode = args[1] if len(args) > 1 else kwargs.get("mode", "r")
+        if "w" in mode and attempts["write_failures"] == 0:
+            attempts["write_failures"] += 1
+            raise OSError("transient write failure")
+        return builtins.open(*args, **kwargs)
+
+    monkeypatch.setenv("BOOK_APP_SAVE_RETRIES", "0")
+    monkeypatch.setattr(books, "open", flaky_open, raising=False)
+    collection = BookCollection()
+
+    collection.add_book("Dune", "Frank Herbert", 1965)
+
+    captured = capsys.readouterr()
+    lines = [line for line in captured.out.strip().splitlines() if line]
+    event = json.loads(lines[-1])
+    assert attempts["write_failures"] == 1
+    assert event["status"] == "persist_failed"
+
+
+def test_add_book_save_retries_toggle_on_allows_recovery(monkeypatch, capsys):
+    attempts = {"write_failures": 0}
+
+    def flaky_open(*args, **kwargs):
+        mode = args[1] if len(args) > 1 else kwargs.get("mode", "r")
+        if "w" in mode and attempts["write_failures"] == 0:
+            attempts["write_failures"] += 1
+            raise OSError("transient write failure")
+        return builtins.open(*args, **kwargs)
+
+    monkeypatch.setenv("BOOK_APP_SAVE_RETRIES", "2")
+    monkeypatch.setattr(books, "open", flaky_open, raising=False)
+    collection = BookCollection()
+
+    collection.add_book("Dune", "Frank Herbert", 1965)
+
+    captured = capsys.readouterr()
+    event = json.loads(captured.out.strip().splitlines()[-1])
+    assert attempts["write_failures"] == 1
+    assert event["status"] == "ok"
