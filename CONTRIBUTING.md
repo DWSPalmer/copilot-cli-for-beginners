@@ -18,8 +18,7 @@ Please note that this project is released with a [Contributor Code of Conduct](C
 Recommended local checks from repo root:
 
 ```bash
-bash scripts/run-local-tests.sh
-bash scripts/run-static-checks.sh
+bash scripts/run-ci-baseline.sh
 ```
 
 For coverage evidence on Walk exercises:
@@ -42,7 +41,22 @@ Each PR should include:
 
 1. Scope summary (what changed and why)
 2. Verification evidence (commands + key output)
-3. Risk and rollback notes (revert target commit SHA)
+3. Review focus (where reviewers should concentrate)
+4. Risk and rollback notes (revert target commit SHA)
+
+Suggested PR sections:
+
+1. Summary
+2. Review focus
+3. Evidence
+4. Risk and rollback
+
+Copilot drafting prompt:
+
+```text
+Draft a PR description with sections: Summary, Review focus, Evidence, Risk and rollback.
+Use concise bullets and include exact validation commands and key output lines.
+```
 
 ## Copilot Onboarding Prompt
 
