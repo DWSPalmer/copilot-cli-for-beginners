@@ -4,12 +4,13 @@ import time
 from dataclasses import dataclass, asdict
 from typing import List, Optional
 
+from observability import emit_event, is_enabled_toggle
+
 DATA_FILE = "data.json"
 
 
 def _is_observability_enabled() -> bool:
-    raw = os.getenv("BOOK_APP_OBSERVABILITY", "1").strip().lower()
-    return raw not in {"0", "false", "off", "no"}
+    return is_enabled_toggle("BOOK_APP_OBSERVABILITY", default="1")
 
 
 @dataclass
@@ -56,15 +57,13 @@ class BookCollection:
 
     def _emit_observability(self, op: str, status: str, elapsed_ms: float, **fields):
         """Emit one structured observability event for write operations."""
-        if not _is_observability_enabled():
-            return
-        event = {
-            "op": op,
-            "status": status,
-            "elapsed_ms": round(elapsed_ms, 3),
-        }
-        event.update(fields)
-        print(json.dumps(event, sort_keys=True))
+        emit_event(
+            op=op,
+            status=status,
+            elapsed_ms=elapsed_ms,
+            enabled=_is_observability_enabled(),
+            **fields,
+        )
 
     def add_book(self, title: str, author: str, year: int) -> Book:
         start = time.perf_counter()

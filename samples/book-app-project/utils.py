@@ -2,6 +2,8 @@ import json
 import os
 import time
 
+from observability import emit_event
+
 
 def print_menu():
     """Print the interactive menu for the terminal app."""
@@ -37,13 +39,7 @@ def _require_non_empty_text(value: str, field_name: str) -> str:
 
 def _log_event(op: str, status: str, elapsed_ms: float, **fields):
     """Emit one structured log record for local debugging."""
-    record = {
-        "op": op,
-        "status": status,
-        "elapsed_ms": round(elapsed_ms, 3),
-    }
-    record.update(fields)
-    print(json.dumps(record, sort_keys=True))
+    emit_event(op=op, status=status, elapsed_ms=elapsed_ms, **fields)
 
 
 def _use_plain_status_labels() -> bool:
