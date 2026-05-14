@@ -29,3 +29,4 @@ Expected output:
 
 - Scan intentionally excludes sample lock workflow files and markdown to reduce false positives from instructional content.
 - This step is lightweight and suitable for local/soft-gating usage in Walk.
+- Run-level sweep extension is documented in `ai-track-docs/run-security-sweep.md`.

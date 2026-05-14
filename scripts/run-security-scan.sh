@@ -14,7 +14,7 @@ fi
 
 echo "[scan] dangerous call patterns in active sample path"
 if grep -RInE --exclude-dir=.venv --exclude-dir=__pycache__ \
-  'eval\(|os\.system\(|yaml\.load\(' \
+  'eval\(|os\.system\(|yaml\.load\(|pickle\.loads?\(|subprocess\.(run|Popen|call)\([^\n]*shell\s*=\s*True' \
   samples/book-app-project; then
   echo "Dangerous call pattern detected in active sample path."
   exit 1
