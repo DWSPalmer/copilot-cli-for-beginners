@@ -28,6 +28,7 @@ Use this checklist to delegate multi-step folder-level work safely from planning
   - `bash scripts/run-ci-baseline.sh`
 - Run focused tests for touched module paths.
 - Record key output lines for PR evidence.
+- Format evidence using `ai-track-docs/run-evidence-upgrade.md`.
 
 ## 5) PR Packaging
 
