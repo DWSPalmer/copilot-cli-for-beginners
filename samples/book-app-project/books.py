@@ -40,10 +40,19 @@ class BookCollection:
             print("Warning: unable to load data.json. Starting with empty collection.")
             self.books = []
 
-    def save_books(self):
-        """Save the current book collection to JSON."""
-        with open(DATA_FILE, "w") as f:
-            json.dump([asdict(b) for b in self.books], f, indent=2)
+    def save_books(self, retries: int = 1, delay_s: float = 0.01) -> bool:
+        """Save the current book collection to JSON with one lightweight retry."""
+        for attempt in range(retries + 1):
+            try:
+                with open(DATA_FILE, "w") as f:
+                    json.dump([asdict(b) for b in self.books], f, indent=2)
+                return True
+            except OSError:
+                if attempt < retries:
+                    time.sleep(delay_s)
+                    continue
+                print("Warning: unable to save data.json. Changes kept in memory only.")
+                return False
 
     def _emit_observability(self, op: str, status: str, elapsed_ms: float, **fields):
         """Emit one structured observability event for write operations."""
@@ -61,10 +70,10 @@ class BookCollection:
         start = time.perf_counter()
         book = Book(title=title, author=author, year=year)
         self.books.append(book)
-        self.save_books()
+        persisted = self.save_books()
         self._emit_observability(
             op="add_book",
-            status="ok",
+            status="ok" if persisted else "persist_failed",
             elapsed_ms=(time.perf_counter() - start) * 1000,
             total_books=len(self.books),
         )
@@ -93,10 +102,10 @@ class BookCollection:
         book = self.find_book_by_title(title)
         if book:
             self.books.remove(book)
-            self.save_books()
+            persisted = self.save_books()
             self._emit_observability(
                 op="remove_book",
-                status="ok",
+                status="ok" if persisted else "persist_failed",
                 elapsed_ms=(time.perf_counter() - start) * 1000,
                 total_books=len(self.books),
             )

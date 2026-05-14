@@ -1,6 +1,7 @@
 import sys
 import os
 import json
+import builtins
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest
@@ -123,3 +124,45 @@ def test_load_books_handles_invalid_item_shape(capsys):
     assert collection.books == []
     captured = capsys.readouterr()
     assert "unable to load data.json" in captured.out
+
+
+def test_add_book_recovers_after_transient_save_failure(monkeypatch, capsys):
+    attempts = {"write_failures": 0}
+
+    def flaky_open(*args, **kwargs):
+        mode = args[1] if len(args) > 1 else kwargs.get("mode", "r")
+        if "w" in mode and attempts["write_failures"] == 0:
+            attempts["write_failures"] += 1
+            raise OSError("transient write failure")
+        return builtins.open(*args, **kwargs)
+
+    monkeypatch.setattr(books, "open", flaky_open, raising=False)
+    collection = BookCollection()
+
+    collection.add_book("Dune", "Frank Herbert", 1965)
+
+    captured = capsys.readouterr()
+    event = json.loads(captured.out.strip().splitlines()[-1])
+    assert attempts["write_failures"] == 1
+    assert event["op"] == "add_book"
+    assert event["status"] == "ok"
+
+
+def test_add_book_handles_persistent_save_failure(monkeypatch, capsys):
+    def fail_write_open(*args, **kwargs):
+        mode = args[1] if len(args) > 1 else kwargs.get("mode", "r")
+        if "w" in mode:
+            raise OSError("disk full")
+        return builtins.open(*args, **kwargs)
+
+    monkeypatch.setattr(books, "open", fail_write_open, raising=False)
+    collection = BookCollection()
+
+    collection.add_book("Dune", "Frank Herbert", 1965)
+
+    captured = capsys.readouterr()
+    lines = [line for line in captured.out.strip().splitlines() if line]
+    assert "unable to save data.json" in lines[0]
+    event = json.loads(lines[-1])
+    assert event["op"] == "add_book"
+    assert event["status"] == "persist_failed"
