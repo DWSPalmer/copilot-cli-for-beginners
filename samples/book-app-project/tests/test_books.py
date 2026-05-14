@@ -1,5 +1,6 @@
 import sys
 import os
+import json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest
@@ -51,6 +52,31 @@ def test_remove_book_invalid():
     collection = BookCollection()
     result = collection.remove_book("Nonexistent Book")
     assert result is False
+
+
+def test_add_book_emits_observability_event(capsys):
+    collection = BookCollection()
+
+    collection.add_book("Dune", "Frank Herbert", 1965)
+
+    captured = capsys.readouterr()
+    event = json.loads(captured.out.strip().splitlines()[-1])
+    assert event["op"] == "add_book"
+    assert event["status"] == "ok"
+    assert isinstance(event["elapsed_ms"], (int, float))
+    assert event["total_books"] == 1
+
+
+def test_remove_book_not_found_emits_observability_event(capsys):
+    collection = BookCollection()
+
+    collection.remove_book("Nope")
+
+    captured = capsys.readouterr()
+    event = json.loads(captured.out.strip().splitlines()[-1])
+    assert event["op"] == "remove_book"
+    assert event["status"] == "not_found"
+    assert isinstance(event["elapsed_ms"], (int, float))
 
 
 def test_load_books_handles_read_oserror(monkeypatch, capsys):
