@@ -39,3 +39,5 @@ Risk and rollback
 Draft a PR description with sections: Summary, Review focus, Evidence, Risk and rollback.
 Use concise bullets and include exact validation commands and key output lines.
 ```
+
+Run-level review workflow extension: `ai-track-docs/run-ai-review.md`.
