@@ -29,6 +29,9 @@ class BookCollection:
         except json.JSONDecodeError:
             print("Warning: data.json is corrupted. Starting with empty collection.")
             self.books = []
+        except (OSError, TypeError, KeyError):
+            print("Warning: unable to load data.json. Starting with empty collection.")
+            self.books = []
 
     def save_books(self):
         """Save the current book collection to JSON."""
@@ -69,4 +72,5 @@ class BookCollection:
 
     def find_by_author(self, author: str) -> List[Book]:
         """Find all books by a given author."""
-        return [b for b in self.books if b.author.lower() == author.lower()]
+        query = author.lower()
+        return [b for b in self.books if b.author.lower() == query]
