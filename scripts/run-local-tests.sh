@@ -15,7 +15,7 @@ source .venv/bin/activate
 python -m pip install -q -U pip "pytest>=9.0.3,<10"
 
 echo "[stage] contract-tests"
-python -m pytest tests/test_contract_find_book.py -q
+python -m pytest tests/test_contract_*.py -q
 
 echo "[stage] full-suite"
 python -m pytest tests/ -q
