@@ -1,33 +1,29 @@
-# CI Baseline (Local Script Fallback)
+# Walk Ex10 CI Baseline (Local Fallback)
 
-## Context
+## Goal
 
-Current repository workflows under .github/workflows focus on course automation tasks and do not run the sample app test suite.
+Provide a single repeatable command that anyone can run locally when CI is unavailable.
 
-For Exercise 10, this repo uses a local repeatable fallback script so anyone can validate changes consistently.
-
-## Local Validation Script
-
-Script path:
-- scripts/run-local-tests.sh
-
-What it does:
-- Ensures a local Python virtual environment exists for samples/book-app-project
-- Installs/updates pytest within the venv
-- Runs the sample test suite in quiet mode
-
-## Run Command
-
-From repo root:
+## Baseline Command
 
 ```bash
-bash scripts/run-local-tests.sh
+bash scripts/run-ci-baseline.sh
 ```
 
-Expected result:
-- Pytest summary line with all tests passing
+## What It Runs
 
-## Notes
+In order:
 
-- This fallback keeps validation repeatable even when CI does not include sample test execution.
-- If CI test jobs are added later, this script can still be used locally for quick pre-PR checks.
+1. `scripts/run-local-tests.sh`
+2. `scripts/run-static-checks.sh`
+3. `scripts/run-security-scan.sh`
+
+## Expected Outcome
+
+A successful run ends with:
+
+```text
+CI baseline passed.
+```
+
+If any stage fails, the script exits non-zero and preserves stage output for debugging.

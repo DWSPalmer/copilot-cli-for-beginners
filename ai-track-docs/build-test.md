@@ -29,6 +29,12 @@ cd samples/book-app-project
 python -m pytest tests/ -q
 ```
 
+Team baseline command (repo root):
+
+```bash
+bash scripts/run-ci-baseline.sh
+```
+
 Optional verbose output:
 
 ```bash
