@@ -27,3 +27,5 @@ CI baseline passed.
 ```
 
 If any stage fails, the script exits non-zero and preserves stage output for debugging.
+
+Run-level reliability extensions (retries and timing) are documented in `ai-track-docs/run-ci-reliability.md`.
